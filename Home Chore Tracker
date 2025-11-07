@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(HomeChoreApp());
+
+class HomeChoreApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Home Chore Tracker',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ChoreListScreen(),
+    );
+  }
+}
+
+class Chore {
+  String name;
+  String description;
+  bool isCompleted;
+
+  Chore({required this.name, required this.description, this.isCompleted = false});
+}
+
+class ChoreListScreen extends StatefulWidget {
+  @override
+  _ChoreListScreenState createState() => _ChoreListScreenState();
+}
+
+class _ChoreListScreenState extends State<ChoreListScreen> {
+  List<Chore> chores = [];
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+
+  void _addChore() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Add New Chore'),
+          content: SingleChildScrollView(
+            child: Column(
+              children: [
+                TextField(
+                  controller: nameController,
+                  decoration: InputDecoration(labelText: 'Chore Name'),
+                ),
+                TextField(
+                  controller: descriptionController,
+                  decoration: InputDecoration(labelText: 'Description'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                nameController.clear();
+                descriptionController.clear();
+                Navigator.of(context).pop();
+              },
+              child: Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  chores.add(Chore(
+                    name: nameController.text,
+                    description: descriptionController.text,
+                  ));
+                });
+                nameController.clear();
+                descriptionController.clear();
+                Navigator.of(context).pop();
+              },
+              child: Text('Add'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _toggleCompletion(int index) {
+    setState(() {
+      chores[index].isCompleted = !chores[index].isCompleted;
+    });
+  }
+
+  void _deleteChore(int index) {
+    setState(() {
+      chores.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Home Chore Tracker'),
+      ),
+      body: chores.isEmpty
+          ? Center(child: Text('No chores added yet.'))
+          : ListView.builder(
+              itemCount: chores.length,
+              itemBuilder: (context, index) {
+                final chore = chores[index];
+                return ListTile(
+                  leading: Checkbox(
+                    value: chore.isCompleted,
+                    onChanged: (value) {
+                      _toggleCompletion(index);
+                    },
+                  ),
+                  title: Text(
+                    chore.name,
+                    style: TextStyle(
+                      decoration: chore.isCompleted ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                  subtitle: Text(chore.description),
+                  trailing: IconButton(
+                    icon: Icon(Icons.delete),
+                    onPressed: () => _deleteChore(index),
+                  ),
+                  onTap: () => _toggleCompletion(index),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addChore,
+        child: Icon(Icons.add),
+        tooltip: 'Add New Chore',
+      ),
+    );
+  }
+}
